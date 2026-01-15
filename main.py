@@ -9,6 +9,7 @@ import argparse
 
 from app.arduino_service.router import router as arduino_router
 from app.web_service.router import router as android_router
+from app.labeling.router import router as labeling_router
 from app.websocket.manager import start_timer_sync_loop, stop_timer_sync_loop
 
 # 데이터베이스 연결 설정 추가
@@ -53,6 +54,7 @@ app.add_middleware(
 
 app.include_router(arduino_router, tags=["arduino"])
 app.include_router(android_router, tags=["android"])
+app.include_router(labeling_router, tags=["labeling"])
 
 
 @app.get("/")
