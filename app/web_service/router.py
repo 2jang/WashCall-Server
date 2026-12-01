@@ -12,7 +12,8 @@ from fastapi.concurrency import run_in_threadpool
 from loguru import logger
 
 from app.auth.security import (
-    hash_password, verify_password, issue_jwt, get_current_user, decode_jwt, is_admin
+    hash_password, verify_password, issue_jwt, get_current_user, decode_jwt, is_admin,
+    is_shared_login
 )
 from app.database import get_db_connection
 from app.services.ai_summary import generate_summary, get_tip_from_cache_no_ttl
@@ -1178,9 +1179,9 @@ async def status_update(websocket: WebSocket, token: str = Query(...)):
         # DB의 현재 토큰과 일치 확인
         with get_db_connection() as conn:
             cursor = conn.cursor(dictionary=True)
-            cursor.execute("SELECT user_token FROM user_table WHERE user_id = %s", (user_id,))
+            cursor.execute("SELECT user_token, user_snum FROM user_table WHERE user_id = %s", (user_id,))
             row = cursor.fetchone()
-            if not row or row.get("user_token") != token:
+            if not row or (row.get("user_token") != token and not is_shared_login(row)):
                 await websocket.close(code=1008)
                 return
     except Exception:

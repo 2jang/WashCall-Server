@@ -27,5 +27,7 @@ set -a; . "$db"; set +a
   echo "CORS_ALLOW_ORIGINS=https://washcall.2jang.dev,https://washcall-web.pages.dev"
   echo "# 공개 서버에서는 가입할 때 관리자 권한을 스스로 고를 수 없게 한다"
   echo "ALLOW_ADMIN_REGISTER=0"
+  echo "# 방문자가 함께 쓰는 데모 계정(학번). 같은 계정으로 여러 명이 동시에 로그인해도 서로 로그아웃되지 않는다."
+  echo "SHARED_LOGIN_SNUMS=20260001"
 } > "$f"
 echo "$f 을(를) 만들었습니다. 항목: $(grep -oE '^[A-Z_0-9]+' "$f" | tr '\n' ' ')"
