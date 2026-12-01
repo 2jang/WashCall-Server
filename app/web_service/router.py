@@ -1,5 +1,6 @@
 from collections import defaultdict
 from datetime import datetime
+import os
 import time
 from statistics import mean
 
@@ -207,8 +208,10 @@ async def register(body: RegisterRequest):
             raise HTTPException(status_code=400, detail="username already exists")
 
         hashed = hash_password(body.user_password)
-        role_int = 1 if (body.user_role is True) else 0
-        
+        # ALLOW_ADMIN_REGISTER=0 이면 가입할 때 관리자 권한을 스스로 고를 수 없다(공개 서버용).
+        allow_admin = os.getenv("ALLOW_ADMIN_REGISTER", "1").strip() not in ("0", "false", "False", "")
+        role_int = 1 if (body.user_role is True and allow_admin) else 0
+
         # 유저 생성
         cursor.execute(
             "INSERT INTO user_table (user_username, user_password, user_role, user_snum) VALUES (%s, %s, %s, %s)",

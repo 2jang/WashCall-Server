@@ -1,0 +1,62 @@
+# 홈서버용 실행 정의.
+#
+#   주소: https://washcall-api.2jang.dev → (Cloudflare Tunnel) → 127.0.0.1:8141
+#   화면: https://washcall.2jang.dev (2jang/WashCall-Web, Cloudflare Pages)
+#
+# 구성
+#   - api: 서버. DB 는 홈서버의 공용 MySQL(servers-mysql)을 쓴다.
+#   - sensor-sim: 센서 흉내 프로그램. 홈서버에는 진동 센서가 없으므로 세탁기마다
+#     "세탁 → 탈수 → 완료 → 대기"를 반복해서 서버에 보낸다(homeserver/sensor_sim.py).
+#   - 설정은 .env.homeserver 에서 읽는다(homeserver/make-env.sh 가 만든다).
+#   - AI 키는 홈서버의 공용 파일(~/Servers/_infra/secrets/llm.env)에서 읽는다. 없어도 실행된다.
+#   - Firebase 서비스 계정 파일이 없으면 휴대폰 알림 발송만 빠진다.
+#
+# 실행
+#   ~/Servers/_infra/bin/provision-db.sh washing_machine_db
+#   homeserver/make-env.sh
+#   docker compose -f compose.homeserver.yml up -d --build
+name: servers-washcall
+
+services:
+  api:
+    build: .
+    image: servers/washcall-server
+    container_name: servers-washcall-api
+    restart: on-failure
+    ports:
+      - "127.0.0.1:8141:8000"
+    env_file:
+      - .env.homeserver
+      - path: ../_infra/secrets/llm.env
+        required: false
+    environment:
+      TZ: Asia/Seoul
+      AI_PROVIDER: openrouter
+    networks: [servers-net]
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import json,sys,urllib.request; r=json.load(urllib.request.urlopen('http://localhost:8000/health', timeout=5)); sys.exit(0 if r.get('status')=='ok' else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  sensor-sim:
+    image: servers/washcall-server
+    container_name: servers-washcall-sensor-sim
+    restart: on-failure
+    command: ["python", "homeserver/sensor_sim.py"]
+    env_file:
+      - .env.homeserver
+    environment:
+      TZ: Asia/Seoul
+      # 같은 네트워크의 다른 프로젝트와 이름이 겹치지 않게 컨테이너 이름으로 부른다.
+      SIM_API_URL: http://servers-washcall-api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [servers-net]
+
+networks:
+  servers-net:
+    external: true

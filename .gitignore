@@ -206,3 +206,6 @@ washcall-server-firebase-adminsdk-fbsvc-b90ace3d58.json
 AI_FINETUNING_GUIDE_PART1.md
 AI_FINETUNING_GUIDE_PART2.md
 ARDUINO_INTEGRATION_GUIDE.md
+
+# 홈서버 전용 설정
+.env.homeserver

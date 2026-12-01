@@ -1,0 +1,16 @@
+# 이미지에 넣지 않을 것
+
+# 비밀값. 컨테이너에는 compose 의 env_file 로만 넣는다.
+.env
+.env.*
+!.env.example
+*firebase-adminsdk*.json
+
+.git/
+.github/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
+.idea/

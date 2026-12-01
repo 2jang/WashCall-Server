@@ -36,14 +36,17 @@ app = FastAPI(title="Laundry API", version="1.0.0")
 
 # Android 앱과의 통신을 위해 CORS 허용
 # ❗️ 개선: 명시적인 origin 설정으로 중복 방지
+# 화면 주소를 더 허용하려면 CORS_ALLOW_ORIGINS 에 쉼표로 구분해 적는다(기본 목록에 더해진다).
+_default_origins = [
+    "https://washcall.space",
+    "http://localhost:5500",  # Live Server
+    "http://127.0.0.1:5500",
+]
+_extra_origins = [o.strip() for o in os.getenv("CORS_ALLOW_ORIGINS", "").split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://washcall.space",
-        "http://localhost:5500",  # Live Server
-        "http://127.0.0.1:5500",
-
-    ],
+    allow_origins=_default_origins + [o for o in _extra_origins if o not in _default_origins],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "ngrok-skip-browser-warning"],
