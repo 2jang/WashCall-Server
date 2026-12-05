@@ -7,6 +7,7 @@ import asyncio
 import os
 import argparse
 
+from app.api_docs import add_scalar_docs
 from app.arduino_service.router import router as arduino_router
 from app.web_service.router import router as android_router
 from app.websocket.manager import start_timer_sync_loop, stop_timer_sync_loop
@@ -32,7 +33,9 @@ logging.basicConfig(
 
 logger.info("FastAPI 애플리케이션 시작")
 
-app = FastAPI(title="Laundry API", version="1.0.0")
+# API 문서는 /docs 의 Scalar 화면 하나만 둔다(기본 Swagger UI·ReDoc 은 끈다). 내용은 /openapi.json.
+app = FastAPI(title="Laundry API", version="1.0.0", docs_url=None, redoc_url=None)
+add_scalar_docs(app)
 
 # Android 앱과의 통신을 위해 CORS 허용
 # ❗️ 개선: 명시적인 origin 설정으로 중복 방지
@@ -60,7 +63,7 @@ app.include_router(android_router, tags=["android"])
 
 @app.get("/")
 async def root():
-    """루트 경로 접근 시 Swagger UI로 리다이렉트"""
+    """루트 경로 접근 시 API 문서(Scalar)로 리다이렉트"""
     return RedirectResponse(url="/docs")
 
 

@@ -152,7 +152,7 @@ python main.py
 ```
 
 서버가 실행되면 다음 URL에서 접근 가능:
-- **API 문서 (Swagger)**: http://localhost:8000/docs
+- **API 문서 (Scalar)**: http://localhost:8000/docs
 - **헬스체크**: http://localhost:8000/health
 
 ---
